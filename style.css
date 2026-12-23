@@ -70,3 +70,52 @@ body{font-size:1.04rem}
 body>.header{position:sticky;top:0;z-index:5;background:var(--paper)}
 html{scroll-padding-top:6rem}
 @media(max-width:680px){html{scroll-padding-top:9.5rem}}
+
+
+/* Three rooms choreographed as a horizontal exhibition. */
+.exhibition-feature{padding-top:clamp(2.6rem,6vw,5.8rem);padding-bottom:clamp(2.6rem,6vw,5.4rem)}
+.exhibition-feature .section-head h2{max-width:12ch}
+.exhibition{display:block;background:#30202b}
+.exhibition .motion-stage{display:grid;position:relative;overflow:hidden;isolation:isolate}
+.exhibition .motion-stage [data-slide]{grid-column:1;grid-row:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);background:var(--panel-base,#352431);color:#fff8e9}
+.exhibition .motion-stage [data-slide]:nth-child(1){--panel-base:#382936;--title-ink:#ffdb82;--frame-origin:center 48%}
+.exhibition .motion-stage [data-slide]:nth-child(2){--panel-base:#622a42;--title-ink:#ffe6be;--frame-origin:66% center}
+.exhibition .motion-stage [data-slide]:nth-child(3){--panel-base:#222433;--title-ink:#f9ca83;--frame-origin:42% 60%}
+.exhibition .exhibition-art{height:100%;min-height:clamp(23rem,37vw,35rem);overflow:hidden;background:#21191b}
+.exhibition .motion-stage [data-slide] img{width:100%;height:100%;min-height:100%;max-height:none;object-fit:cover;object-position:var(--frame-origin)}
+.exhibition .motion-stage figcaption{padding:clamp(2rem,5vw,6rem);justify-content:center;position:relative;overflow:hidden}
+.exhibition .motion-stage figcaption h3{color:var(--title-ink);font-size:clamp(3rem,6.2vw,6.3rem);letter-spacing:-.077em;max-width:9ch}
+.exhibition .motion-stage figcaption p{max-width:34ch;font-size:1.075rem}
+.exhibition .motion-stage [data-frame="out"]{z-index:1}
+.exhibition .motion-stage [data-frame="current"]{z-index:2;animation:exhibition-cut .82s cubic-bezier(.2,.72,.18,1) both}
+.exhibition[data-direction="back"]{--exhibition-edge:-100%;--exhibition-title:-26px}
+.exhibition[data-direction="forward"]{--exhibition-edge:100%;--exhibition-title:26px}
+.exhibition .motion-stage [data-frame="current"] img{animation:exhibition-frame 1.15s cubic-bezier(.18,.63,.27,1) both}
+.exhibition .motion-stage [data-frame="current"] figcaption{animation:exhibition-title .86s .15s cubic-bezier(.19,.74,.22,1) both}
+.exhibition .gallery-controls.motion-controls{width:100%;margin:0;padding:1rem clamp(.6rem,3vw,2.5rem);gap:.6rem;justify-content:space-between;background:#271d28}
+.exhibition .chapter-picks,.exhibition .chapter-transport{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.exhibition .chapter-picks button{font-size:.81rem;padding:0 .72rem;min-height:44px;gap:.36rem;text-align:left;display:inline-flex}
+.exhibition .chapter-picks button>span{letter-spacing:.05em;font-weight:700}
+.exhibition .chapter-picks button small{font-size:inherit}
+@keyframes exhibition-cut{from{transform:translateX(var(--exhibition-edge,100%))}to{transform:translateX(0)}}
+@keyframes exhibition-frame{from{transform:translateX(calc(var(--exhibition-title,26px) * -1)) scale(1.22)}to{transform:translateX(0) scale(1)}}
+@keyframes exhibition-title{from{transform:translateX(var(--exhibition-title,26px));opacity:0}to{transform:translateX(0);opacity:1}}
+@media(max-width:750px){
+ .exhibition .motion-stage [data-slide]{grid-template-columns:1fr;grid-auto-rows:auto minmax(18rem,1fr)}
+ .exhibition .exhibition-art{height:auto;min-height:0;aspect-ratio:1.45}
+ .exhibition .motion-stage figcaption{padding:1.65rem 1.35rem 2.2rem}
+ .exhibition .motion-stage figcaption h3{max-width:none;font-size:clamp(2.75rem,10vw,4.35rem)}
+ .exhibition .gallery-controls.motion-controls{gap:.5rem}
+}
+@media(max-width:470px){.exhibition .chapter-picks button small{display:none}}
+
+
+/* Manual controls stay usable while animation is suspended or disabled. */
+[data-gallery] [data-stage]{touch-action:pan-y}
+[data-gallery] [data-frame="out"]{pointer-events:none}
+[data-gallery] .motion-controls [data-toggle]{width:auto;padding:0 .95rem;min-width:5rem}
+[data-gallery] .motion-controls button:focus-visible{outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  [data-gallery] [data-slide],[data-gallery] [data-slide] img,[data-gallery] [data-slide] figcaption{animation:none!important;transition:none!important;transform:none!important}
+  [data-gallery] [data-frame="out"]{visibility:hidden}
+}
