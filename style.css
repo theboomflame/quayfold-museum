@@ -193,3 +193,13 @@ html{scroll-padding-top:6rem}
  .exhibition[data-primed=true] [data-frame=first] .exhibition-art::after{animation:quayfold-iris 1080ms cubic-bezier(.14,.71,.22,1) both}
  .exhibition[data-primed=true] [data-frame=first] .exhibition-art::before{animation:projector-light-pass 1250ms cubic-bezier(.17,.66,.21,1) both}
 }
+
+/* Keep the Pump Hall photograph above the fallback background in every browser. */
+.q-hero>picture{position:absolute;inset:0;z-index:0;display:block;overflow:hidden}
+.q-hero>picture img{position:static;z-index:auto;display:block;width:100%;height:100%;object-fit:cover;object-position:55% 46%}
+.q-hero::before{z-index:1;pointer-events:none;background:linear-gradient(90deg,#26141aeb 0%,#2d171ab7 27%,#27141b22 72%,transparent 100%),linear-gradient(0deg,#21191b85,transparent 43%)}
+.q-hero>.hero-content{position:relative;z-index:2}
+@media(max-width:680px){
+ .q-hero>picture img{object-position:58% 42%}
+ .q-hero::before{background:linear-gradient(0deg,#26141ae8 4%,#24121780 65%,#2f181f14)}
+}
