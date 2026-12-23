@@ -7,6 +7,7 @@
     const current = gallery.querySelector("[data-current]");
     const toggle = gallery.querySelector("[data-toggle]");
     const stage = gallery.querySelector("[data-stage]");
+    const cue = gallery.querySelector("[data-cue-progress]");
     const destinations = [...gallery.querySelectorAll("[data-select-slide]")];
     const dwell = Number(gallery.dataset.interval);
     if (slides.length < 2 || !controls || !status || !toggle || !stage) return;
@@ -16,6 +17,9 @@
     let visible = !("IntersectionObserver" in window);
     let hovering = false;
     let timer;
+    let cueAnimation;
+    let cueStarted = 0;
+    let cueLeft = dwell;
     let cleanup;
     let outgoing;
     let swipe;
@@ -51,21 +55,47 @@
       if (announce) status.textContent = (active + 1) + " of " + slides.length + ": " + incoming.dataset.slide;
     }
 
+    function cueFrame(fraction) {
+      return {transform: "scaleX(" + fraction.toFixed(4) + ")"};
+    }
+
+    function holdCue() {
+      if (timer !== undefined) {
+        cueLeft = Math.max(100, cueLeft - (Date.now() - cueStarted));
+        window.clearTimeout(timer);
+        timer = undefined;
+      }
+      if (cueAnimation) cueAnimation.cancel();
+      if (cue) cue.style.transform = cueFrame(1 - cueLeft / dwell).transform;
+    }
+
     function schedule() {
-      window.clearTimeout(timer);
+      holdCue();
       const playing = !userPaused && visible && !hovering && !document.hidden;
       gallery.dataset.playing = String(playing);
       toggle.textContent = userPaused ? "Play" : "Pause";
       toggle.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
       if (!playing) return;
+      if (cue && typeof cue.animate === "function" && !motionPreference.matches) {
+        cueAnimation = cue.animate([cueFrame(1 - cueLeft / dwell), cueFrame(1)], {
+          duration: cueLeft,
+          fill: "forwards",
+          easing: "linear"
+        });
+      }
+      cueStarted = Date.now();
       timer = window.setTimeout(() => {
+        timer = undefined;
+        cueLeft = dwell;
         show(active + 1, 1, false);
         schedule();
-      }, dwell);
+      }, cueLeft);
     }
 
     function select(index, direction) {
       userPaused = true;
+      holdCue();
+      cueLeft = dwell;
       show(index, direction, true);
       schedule();
     }
@@ -76,6 +106,7 @@
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
+        if (visible) gallery.dataset.primed = "true";
         schedule();
       }, {threshold: 0.3});
       observer.observe(stage);

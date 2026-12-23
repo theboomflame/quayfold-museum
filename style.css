@@ -152,3 +152,44 @@ html{scroll-padding-top:6rem}
 @keyframes picture-on-wall{from{transform:scale(1.095) translateX(-1.5%)}to{transform:scale(1) translateX(0)}}
 @keyframes exhibit-type-in{from{transform:translateX(-13px);opacity:.83}to{transform:translateX(0);opacity:1}}
 @media(max-width:750px){.exhibit-layout{grid-template-columns:1fr;gap:1.65rem}.exhibit-lead{padding-block:2.4rem 1.9rem}.exhibit-copy h1{font-size:clamp(3.25rem,11vw,5.9rem);max-width:12ch}.exhibit-copy p{margin-top:1rem}.exhibit-lead .scene-aperture{aspect-ratio:1.5}}
+
+/* Quayfold: the projector's iris opens in the direction of travel. */
+.exhibition .motion-stage [data-slide]:nth-child(1){--projector-light:#edb66d;--projector-shade:#201b20}
+.exhibition .motion-stage [data-slide]:nth-child(2){--projector-light:#f2a989;--projector-shade:#281a27}
+.exhibition .motion-stage [data-slide]:nth-child(3){--projector-light:#e9c184;--projector-shade:#141923}
+.exhibition .exhibition-art{position:relative;isolation:isolate}
+.exhibition .exhibition-art::before,.exhibition .exhibition-art::after{
+  content:"";pointer-events:none;position:absolute;inset:0;z-index:1
+}
+.exhibition .exhibition-art::before{opacity:0;background:linear-gradient(112deg,transparent 24%,var(--projector-light) 47%,transparent 68%)}
+.exhibition .exhibition-art::after{background:var(--projector-shade);clip-path:inset(0 0 0 100%);opacity:0}
+.exhibition[data-direction="back"]{--iris-start:inset(0 0 0 0);--iris-end:inset(0 100% 0 0);--beam-start:translateX(65%);--beam-end:translateX(-85%)}
+.exhibition[data-direction="forward"]{--iris-start:inset(0 0 0 0);--iris-end:inset(0 0 0 100%);--beam-start:translateX(-65%);--beam-end:translateX(85%)}
+.exhibition .motion-stage [data-frame="current"]{animation:quayfold-transfer 940ms cubic-bezier(.18,.77,.27,1) both}
+.exhibition .motion-stage [data-frame="current"] img{animation:lights-up-quayfold 1450ms cubic-bezier(.21,.6,.24,1) both}
+.exhibition .motion-stage [data-frame="current"] figcaption{animation:none}
+.exhibition .motion-stage [data-frame="current"] h3,.exhibition .motion-stage [data-frame="current"] figcaption p,.exhibition .motion-stage [data-frame="current"] figcaption a{animation:exhibit-wordmark-in 720ms var(--cue-delay,.17s) cubic-bezier(.2,.7,.22,1) both}
+.exhibition .motion-stage [data-frame="current"] figcaption p{--cue-delay:.24s}
+.exhibition .motion-stage [data-frame="current"] figcaption a{--cue-delay:.30s}
+.exhibition .motion-stage [data-frame="current"] .exhibition-art::after{animation:quayfold-iris 1080ms cubic-bezier(.14,.71,.22,1) both}
+.exhibition .motion-stage [data-frame="current"] .exhibition-art::before{animation:projector-light-pass 1250ms cubic-bezier(.17,.66,.21,1) both}
+.exhibition .cue-track{height:3px;background:#6f5263}
+.exhibition .cue-track span{display:block;height:100%;background:#f2cc75;transform:scaleX(0);transform-origin:0 center}
+@keyframes quayfold-transfer{0%{transform:translateX(var(--exhibition-edge,100%))}100%{transform:translateX(0)}}
+@keyframes lights-up-quayfold{
+  0%{transform:translateX(calc(var(--exhibition-title,26px) * -.8)) scale(1.17);filter:brightness(.69) saturate(.78)}
+  59%{filter:brightness(.99) saturate(.94)}
+  100%{transform:translateX(0) scale(1.01);filter:brightness(1) saturate(1)}
+}
+@keyframes exhibit-wordmark-in{0%{transform:translateX(var(--exhibition-title,24px));opacity:.45}100%{transform:translateX(0);opacity:1}}
+@keyframes quayfold-iris{0%{clip-path:var(--iris-start,inset(0));opacity:.91}100%{clip-path:var(--iris-end,inset(0 0 0 100%));opacity:0}}
+@keyframes projector-light-pass{0%{opacity:0;transform:var(--beam-start,translateX(-65%))}37%{opacity:.27}90%,100%{opacity:0;transform:var(--beam-end,translateX(85%))}}
+@media(prefers-reduced-motion:reduce){
+ .exhibition .motion-stage [data-frame="current"] :is(h3,p,a),.exhibition .motion-stage .exhibition-art::before,.exhibition .motion-stage .exhibition-art::after{animation:none!important;transform:none!important}
+ .exhibition .cue-track{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .exhibition[data-primed=true] [data-frame=first] img{animation:lights-up-quayfold 1450ms cubic-bezier(.21,.6,.24,1) both}
+ .exhibition[data-primed=true] [data-frame=first] .exhibition-art::after{animation:quayfold-iris 1080ms cubic-bezier(.14,.71,.22,1) both}
+ .exhibition[data-primed=true] [data-frame=first] .exhibition-art::before{animation:projector-light-pass 1250ms cubic-bezier(.17,.66,.21,1) both}
+}
